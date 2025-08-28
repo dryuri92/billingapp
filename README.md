@@ -49,6 +49,177 @@ Make sure you have the following installed:
    ```bash
     encore run
 
+## 📖 API Description
+
+Below are the key endpoints exposed by the Fees API.  
+All requests are **JSON** over HTTP.  
+
+---
+
+### ➕ Add Item to Billing
+`POST http://localhost:4000/v1/billing/items`
+
+Adds one or more line items to an existing **open billing**.  
+Line items cannot be added to a closed billing.  
+
+```json
+{
+  "billing_id": "string (UUID)",
+  "activity_id": "string (UUID)",
+  "items": [
+    {
+      "item_name": "string",
+      "currency": "usd|gel",
+      "value": "decimal string (e.g. 10.50)",
+      "currency_rate": "decimal string (optional, rate vs. billing currency)"
+    }
+  ]
+}
+```
+
+### ➕ Create Billing
+`POST http://localhost:4000/v1/billing`
+
+Starts a new **billing workflow** in Temporal for a given account.  
+The workflow stays active until the billing is closed.
+
+#### Request Body
+```json
+{
+  "account_name": "string",
+  "currency": "usd|gel"
+}
+```
+
+#### Response
+```json
+{
+  "activity_id": "string",
+}
+```
+---
+
+### 🔒 Close Billing
+`POST http://localhost:4000/v1/billing/close`
+
+Closes an **active billing workflow**.  
+After closing, the bill is marked as charged, and no more line items can be added.  
+
+#### Request Body
+```json
+{
+  "activity_id": "string (UUID)",
+  "billing_id": "string (UUID)"
+}
+```
+---
+### 📂 List Open Billings
+`GET http://localhost:4000/v1/billing/open`
+
+Returns all currently **open billings** (active workflows not yet closed).  
+
+#### Response
+```json
+{
+  "billing": [
+    {
+      "billing_id": "string (UUID)",
+      "activity_id": "string (UUID)",
+      "account_name": "string",
+      "is_open": true,
+      "is_total_amount_charged": false,
+      "close_datetime": "string (timestamp)",
+      "total_amount": "string (decimal)",
+      "currency": "usd|gel",
+      "created_at": "string (timestamp)",
+      "updated_at": "string (timestamp)"
+    }
+  ]
+}
+```
+---
+### 📂 List Closed Billings
+`GET http://localhost:4000/v1/billing/closed`
+
+Returns all currently **closed billings** 
+
+#### Response
+```json
+{
+  "billing": [
+    {
+      "billing_id": "string (UUID)",
+      "activity_id": "string (UUID)",
+      "account_name": "string",
+      "is_open": true,
+      "is_total_amount_charged": false,
+      "close_datetime": "string (timestamp)",
+      "total_amount": "string (decimal)",
+      "currency": "usd|gel",
+      "created_at": "string (timestamp)",
+      "updated_at": "string (timestamp)"
+    }
+  ]
+}
+```
+### 📂 List Billings Items
+`GET http://localhost:4000/v1/billing/:billingID`
+
+#### Path parameters
+```sh
+billingID: string  
+```
+
+#### Response
+```json
+{
+  "billing_id": "string (UUID)",
+  "items": [
+    {
+      "item_id": "string (UUID)",
+      "item_name": "string",
+      "currency": "usd|gel",
+      "add_datetime": "string (timestamp)",
+      "value": "string (decimal)"
+    }
+  ]
+}
+
+```
+### 📊 Range Open Billings
+`POST http://localhost:4000/v1/billing/range`
+
+Fetches open billings filtered by a date/time range.
+
+#### Request Body
+```json
+{
+  "start_date": "string (timestamp, ISO8601)",
+  "end_date": "string (timestamp, ISO8601)"
+}
+
+```
+
+#### Response
+```json
+{
+  "billing": [
+    {
+      "billing_id": "string (UUID)",
+      "activity_id": "string (UUID)",
+      "account_name": "string",
+      "is_open": true,
+      "currency": "usd|gel",
+      "created_at": "string (timestamp)",
+      "updated_at": "string (timestamp)"
+    }
+  ]
+}
+
+```
+---
+
+
 ## 🏃 Example Flow (Local Run)
 
 Once the app is running at **http://localhost:4000**, you can walk through a typical billing lifecycle:
