@@ -59,17 +59,19 @@ Once the app is running at **http://localhost:4000**, you can walk through a typ
 ```sh
 curl -X POST 'http://localhost:4000/v1/billing' \
   -d '{"account_name": "test-1", "currency": "usd"}'
-
+```
+Response sample:
 ```sh
 {
   "activity_id": "8d9eb892-7935-4f78-9a61-e6851c281362"
 }
----
+```
 
 ### 2 Verify the bill was opened
 ```sh
 curl 'http://localhost:4000/v1/billing/open'
-
+```
+Response sample:
 ```sh
 {
   "billing": [
@@ -87,7 +89,7 @@ curl 'http://localhost:4000/v1/billing/open'
     }
   ]
 }
-
+```
 ### 3 Add items to an open billing
 
 ```sh
@@ -100,6 +102,7 @@ curl -X POST 'http://localhost:4000/v1/billing/items' \
       { "item_name":"bil-1-item-2", "currency": "usd", "value": "10.0" }
     ]
   }'
+```
 
 ### 4 Verify bill with items
 ```sh
@@ -107,9 +110,9 @@ curl 'http://localhost:4000/v1/billing/open'
 
 or
 
-```sh
 curl 'http://localhost:4000/v1/billing/items/65956143-c2e2-44d5-a2e0-b3c784ed4e0a'
-
+```
+Response:
 ```sh
 {
   "billing": [
@@ -143,12 +146,13 @@ curl 'http://localhost:4000/v1/billing/items/65956143-c2e2-44d5-a2e0-b3c784ed4e0
     }
   ]
 }
-
+```
 ### 5 Close bill
 ```sh
 curl -X POST 'http://localhost:4000/v1/billing/close' \
   -d '{"activity_id": "8d9eb892-7935-4f78-9a61-e6851c281362", "billing_id": "3928ef79-758c-4292-8633-dbc6b933d2fa"}'
-
+```
+Response:
 ```sh
 {
   "billing": [
@@ -182,3 +186,4 @@ curl -X POST 'http://localhost:4000/v1/billing/close' \
     }
   ]
 }
+```
